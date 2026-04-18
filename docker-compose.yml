@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # 1. EL CONTENEDOR DE LA BASE DE DATOS
+  db:
+    image: postgis/postgis:15-3.3
+    container_name: geo_db
+    environment:
+      POSTGRES_USER: ${DB_USER}       # Toma los datos del archivo .env
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pg_data:/var/lib/postgresql/data  # Cumple el requisito de persistencia
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - geo-net
+
+  # 2. EL CONTENEDOR DE TU APLICACIÓN (API)
+  backend:
+    build: ./backend
+    container_name: geo_backend
+    environment:
+      - DB_HOST=db                    # Se conecta al contenedor 'db'
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - DB_NAME=${DB_NAME}
+    networks:
+      - geo-net
+    depends_on:
+      - db                            # Espera a que la BD encienda primero
+
+  # 3. EL CONTENEDOR DEL PROXY (Nginx)
+  proxy:
+    image: nginx:alpine
+    container_name: geo_proxy
+    ports:
+      - "80:80"                       # Expone la app al navegador en el puerto 80
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - geo-net
+    depends_on:
+      - backend
+
+# 4. LA RED INTERNA QUE PIDE LA RÚBRICA
+networks:
+  geo-net:
+    driver: bridge 
+
+# 5. EL VOLUMEN PARA NO PERDER DATOS SI SE APAGA EL CONTENEDOR
+volumes:
+  pg_data:

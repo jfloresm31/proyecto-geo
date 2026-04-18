@@ -1,0 +1,6 @@
+# Ignorar variables de entorno reales
+.env
+
+# Ignorar caché de Python
+__pycache__/
+*.pyc
