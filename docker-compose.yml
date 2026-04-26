@@ -34,7 +34,7 @@ services:
     image: nginx:alpine
     container_name: geo_proxy
     ports:
-      - "80:80"                       # Expone la app al navegador en el puerto 80
+      - "8080:80"
     volumes:
       - ./proxy/nginx.conf:/etc/nginx/conf.d/default.conf
     networks:
@@ -50,3 +50,4 @@ networks:
 # 5. EL VOLUMEN PARA NO PERDER DATOS SI SE APAGA EL CONTENEDOR
 volumes:
   pg_data:
+
